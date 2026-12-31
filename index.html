@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8>
 <script>
-{const BUILD=4,BASE='https://raw.githubusercontent.com/khalidom9r-droid/-/main/';
+{const BUILD=5,BASE='https://raw.githubusercontent.com/khalidom9r-droid/-/main/';
 const get=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const db=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('saqrUpdate',1);o.onupgradeneeded=()=>o.result.createObjectStore('f');o.onerror=()=>no(o.error);
   o.onsuccess=()=>{const t=o.result.transaction('f',mode),r=fn(t.objectStore('f'));t.oncomplete=()=>{o.result.close();ok(r.result)};t.onerror=t.onabort=()=>no(t.error)}});
@@ -3777,4 +3777,108 @@ if($('herit').classList.contains('on')){$('herit').classList.remove('on');return
 for(const id of['scr','bp2','ldW','bpW','spawn','sheet']){if(shown(id)){$(id).style.display='none';return true}}
 if(document.body.classList.contains('pick')){$('back').click();return true}
 if(!document.body.classList.contains('menu')){$('menuB').click();return true}
-return false}</script></body></html>
+return false}</script><style>
+#art #mSave{position:absolute;top:16.6%;left:77.1%;width:3.6%;height:6.4%;display:flex;align-items:center;justify-content:center;font-size:2.4vmax;line-height:1;z-index:2;filter:drop-shadow(0 2px 3px #000a)}
+#start::before{translate:var(--bx,0) var(--by,0)}
+#bk{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:#140a03e6;padding:10px;direction:rtl}
+#bk>div{width:min(520px,100%);max-height:100%;overflow:auto;background:#2a1808;border:2px solid #e8bd55;border-radius:18px;padding:14px;color:#f8e9c6;text-align:center;font:600 14px/1.7 system-ui,sans-serif}
+#bk textarea{width:100%;height:70px;box-sizing:border-box;border-radius:10px;direction:ltr;font:12px monospace;user-select:text;-webkit-user-select:text}
+#bk button{margin:8px 4px 0;padding:9px 18px;border:0;border-radius:999px;background:#e8bd55;color:#2a1808;font:800 14px system-ui,sans-serif}
+</style>
+<div id="bk" role="dialog"><div></div></div>
+<script>
+{const box=document.getElementById('bk'),card=box.firstChild,art=document.getElementById('art');
+const en=()=>document.documentElement.lang==='en',T=(a,e)=>en()?e:a;
+// ---- backup code: every "falcon..." entry, so it moves between phones without an account
+const dump=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('falcon'))o[k]=localStorage.getItem(k)}return o};
+const sum=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return(h>>>0).toString(36)};
+const make=()=>{const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(dump()))));return'SAQR1.'+sum(b)+'.'+b};
+const read=code=>{const [tag,h,b]=code.replace(/\s+/g,'').split('.');if(tag!=='SAQR1'||!b||sum(b)!==h)return null;
+  try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))));
+    return Object.entries(o).every(([k,v])=>k.startsWith('falcon')&&typeof v==='string')?o:null}catch(e){return null}};
+const el=(tag,text,par=card)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;par.append(n);return n};
+const show=()=>{card.textContent='';card.dir=en()?'ltr':'rtl';box.style.display='flex';
+  if(window.META)META.save();
+  el('h3',T('النسخ الاحتياطي','Backup'));
+  el('div',T('انسخ الكود واحفظه عندك. الصقه في أي جوال ترجع لك العملات والصقور.','Copy this code and keep it. Paste it on any phone to restore your progress.'));
+  const out=el('textarea');out.readOnly=true;out.value=make();
+  const msg=()=>note.textContent;
+  el('button',T('نسخ الكود','Copy code')).onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(out.value);ok=true}catch(e){out.select();try{ok=document.execCommand('copy')}catch(_){}}
+    note.textContent=ok?T('تم النسخ ✓','Copied ✓'):T('اضغط مطولاً على الكود وانسخه','Long-press the code to copy it')};
+  el('div',T('استرجاع من كود:','Restore from a code:'));
+  const inp=el('textarea');inp.onkeydown=e=>e.stopPropagation();let armed='';
+  el('button',T('استرجاع','Restore')).onclick=()=>{const o=read(inp.value);
+    if(!o){note.textContent=T('الكود ناقص أو غلط','That code is incomplete or wrong');return}
+    if(armed!==inp.value){armed=inp.value;note.textContent=T('بيتبدل تقدمك الحالي. اضغط «استرجاع» مرة ثانية للتأكيد','This replaces your current progress. Press Restore again to confirm');return}
+    for(const k of Object.keys(dump()))localStorage.removeItem(k);
+    for(const [k,v]of Object.entries(o))localStorage.setItem(k,v);
+    Storage.prototype.setItem=()=>{}; // nothing left in memory may overwrite the restored data while reloading
+    location.reload()};
+  el('button',T('إغلاق','Close')).onclick=()=>box.style.display='none';
+  const note=el('div','')};
+const open=document.createElement('button');open.id='mSave';open.textContent='💾';open.setAttribute('aria-label','النسخ الاحتياطي');open.onclick=show;art.append(open);
+const back=window.appBack;window.appBack=()=>{if(box.style.display==='flex'){box.style.display='none';return true}return back?back():false};
+// ---- the menu scene drifts as the phone tilts
+let base=null,x=0,y=0,tx=0,ty=0,running=false;
+const clamp=v=>Math.max(-1,Math.min(1,v));
+addEventListener('deviceorientation',e=>{if(e.beta==null||e.gamma==null)return;
+  const a=(screen.orientation&&screen.orientation.angle)||0;
+  const h=a===90?e.beta:a===270?-e.beta:e.gamma,v=a===90?-e.gamma:a===270?e.gamma:e.beta;
+  if(!base||Math.abs(h-base[0])>60||Math.abs(v-base[1])>60)base=[h,v];
+  base[0]+=(h-base[0])*.01;base[1]+=(v-base[1])*.01; // the resting position follows how the phone is held
+  tx=clamp((h-base[0])/15);ty=clamp((v-base[1])/15);
+  if(!running){running=true;requestAnimationFrame(step)}});
+function step(){x+=(tx-x)*.12;y+=(ty-y)*.12;
+  const on=document.body.classList.contains('menu');
+  art.style.translate=on?(x*12).toFixed(2)+'px '+(y*7).toFixed(2)+'px':'';
+  const s=document.getElementById('start').style;s.setProperty('--bx',(-x*24).toFixed(2)+'px');s.setProperty('--by',(-y*16).toFixed(2)+'px');
+  if(on&&Math.abs(tx-x)+Math.abs(ty-y)>.002)requestAnimationFrame(step);else running=false}
+}
+</script>
+<style>
+#art button.lux{border-radius:0;overflow:hidden;animation:none}
+#art button.lux:hover{box-shadow:none;filter:brightness(1.08)}
+#art button.lux:active{background:transparent;transform:scale(.95);filter:brightness(1.2)}
+#art button.lux svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#art #mPlay.lux::after{z-index:2}
+#art button.med{border-radius:50%;font-size:0;filter:drop-shadow(0 3px 4px #0009)}
+#art button.med svg{width:100%;height:100%;display:block;pointer-events:none}
+</style>
+<script>
+{const art=document.getElementById('art'),en=document.documentElement.lang==='en';
+const grad=id=>`<linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c4"/><stop offset=".35" stop-color="#e9b94a"/><stop offset=".62" stop-color="#8a5a14"/><stop offset="1" stop-color="#f3cf6a"/></linearGradient>`;
+const ICON={shop:'M8 8h8l-2 3q7 4 7 10q0 5-9 5t-9-5q0-6 7-10zM10 15v8M14 16q-4-1-4 2t4 2t0 3',
+  birds:'M4 24q2-13 10-18q8-3 11 4l4 3q-1 4-4 4q0-3-3-3q1 8-6 14q1-5-2-6q-3 5-10 2zM18 10h.1',
+  top:'M8 4h12v8q0 7-6 7t-6-7zM8 7H3q0 7 6 8M20 7h5q0 7-6 8M14 19v5M9 26h10',
+  pass:'M14 2l11 4v8q0 9-11 13Q3 23 3 14V6zM14 8l2 4.5 5 .5-4 3.3 1.3 5-4.3-2.7-4.3 2.7 1.3-5-4-3.3 5-.5z',
+  save:'M5 4h15l4 4v16H5zM9 4v7h10V4M9 24v-8h11v8',
+  tasks:'M14 3a11 11 0 1 0 11 11M14 8a6 6 0 1 0 6 6M14 14l10-10M20 3v5h5',
+  her:'M8 5h15v3h-3v15q0 3-3 3H6q-3 0-3-3v-2h13v2q0 3 3 3M8 5v16M11 10h6M11 14h6',
+  cup:'M8 4h12v8q0 7-6 7t-6-7zM8 7H3q0 7 6 8M20 7h5q0 7-6 8M14 19v5M9 26h10',
+  sound:'M4 10h5l7-6v20l-7-6H4zM20 9q4 5 0 10M23 6q7 8 0 16'};
+const icon=(k,x,y,s,color)=>`<path d="${ICON[k]}" transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="${color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+const gem=(x,y,r,c)=>`<path d="M${x} ${y-r}L${x+r} ${y}L${x} ${y+r}L${x-r} ${y}Z" fill="${c}" stroke="#ffe9a8" stroke-width="2"/><path d="M${x} ${y-r}L${x} ${y}L${x-r} ${y}Z" fill="#fff" opacity=".45"/>`;
+// one elongated eight-pointed plate, drawn in the pixel size it occupies on the 1344x756 artwork
+const plate=(b,w,h,label,k,main)=>{const m=h/2,t=h*.42,hex=i=>`M${i} ${m}L${t+i*.45} ${i}H${w-t-i*.45}L${w-i} ${m}L${w-t-i*.45} ${h-i}H${t+i*.45}Z`,id=b.id;
+  const face=main?['#ffe58c','#d99a1c','#f7c94e']:['#2f5a49','#0f241d','#1d3d31'],ink=main?'#3a1c04':'#ffe7a3';
+  const size=main?h*.38:h*.32,iw=k?h*.46:0,gap=k?h*.14:0,cx=w/2+(iw+gap)/2*(en?1:-1);
+  b.innerHTML=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs>${grad(id)}<linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${face[0]}"/><stop offset=".55" stop-color="${face[1]}"/><stop offset="1" stop-color="${face[2]}"/></linearGradient></defs>
+  <path d="${hex(0)}" fill="#2a1505"/><path d="${hex(2)}" fill="url(#${id}g)"/><path d="${hex(h*.11)}" fill="#3a2006"/><path d="${hex(h*.14)}" fill="url(#${id}f)"/><path d="${hex(h*.21)}" fill="none" stroke="url(#${id}g)" stroke-width="1.6"/>
+  <path d="M${t+h*.2} ${h*.24}H${w-t-h*.2}" stroke="#fff" stroke-width="2" opacity=".35" stroke-linecap="round"/>
+  ${gem(h*.2,m,h*.13,main?'#c0143c':'#14a06a')}${gem(w-h*.2,m,h*.13,main?'#c0143c':'#14a06a')}${gem(w/2,h*.1,h*.09,main?'#14a06a':'#c0143c')}${gem(w/2,h*.9,h*.09,main?'#14a06a':'#c0143c')}
+  ${k?icon(k,en?cx-(iw+gap)-size*label.length*.27:cx+size*label.length*.27+gap,m-iw/2,iw/28,ink):''}
+  <text x="${k?cx:w/2}" y="${m+size*.05}" text-anchor="middle" dominant-baseline="central" direction="${en?'ltr':'rtl'}" style="font:900 ${size}px system-ui,sans-serif;fill:${ink};paint-order:stroke;stroke:${main?'#fff1b0':'#06120d'};stroke-width:${main?2:3}px">${label}</text></svg>`;};
+const place=(b,x,y,w,h)=>{b.style.left=x/13.44+'%';b.style.top=y/7.56+'%';b.style.width=w/13.44+'%';b.style.height=h/7.56+'%';
+  b.style.clipPath='polygon(0 50%,'+h*.42/w*100+'% 0,'+(100-h*.42/w*100)+'% 0,100% 50%,'+(100-h*.42/w*100)+'% 100%,'+h*.42/w*100+'% 100%)';b.classList.add('lux')};
+const pass=art.querySelector('button[aria-label="باتل باس"],button[aria-label="Battle Pass"]')||[...art.querySelectorAll('button')].find(b=>b.style.left==='28.7%');
+if(pass&&!pass.id)pass.id='mPass';
+[['mPlay',170,395,424,132,en?'Start game':'ابدأ اللعب','',true],['mShop',114,540,264,88,en?'Shop':'المتجر','shop'],['mBirds',380,540,264,88,en?'Falcons':'الصقور','birds'],
+ ['mTop',150,636,218,68,en?'Best':'المتصدرون','top'],['mPass',380,636,232,68,en?'Battle Pass':'باتل باس','pass']].forEach(([id,x,y,w,h,label,k,main])=>{
+  const b=document.getElementById(id);if(!b)return;place(b,x,y,w,h);plate(b,w,h,label,k,main)});
+// the small round buttons become matching medallions
+[['mSave','save',75.9],['mTasks','tasks',80.3],['mHer','her',84.7],['mBest','cup',89.1],['mSound','sound',93.5]].forEach(([id,k,left])=>{
+  const b=document.getElementById(id);if(!b)return;b.classList.add('med');Object.assign(b.style,{left:left+'%',top:'16%',width:'4.2%',height:'7.4%'});
+  b.innerHTML=`<svg viewBox="0 0 56 56"><defs>${grad(id)}</defs><circle cx="28" cy="28" r="27" fill="#2a1505"/><circle cx="28" cy="28" r="25.5" fill="url(#${id}g)"/><circle cx="28" cy="28" r="20.5" fill="#16332a"/><circle cx="28" cy="28" r="18" fill="none" stroke="url(#${id}g)" stroke-width="1"/>${icon(k,14,14,1,'#ffe7a3')}</svg>`});
+}
+</script>
+</body></html>
